@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceChat 连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px 0;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>VoiceChat 连接测试</h1>
+    
+    <div class="info">
+        <p><strong>当前页面地址：</strong> <span id="currentUrl"></span></p>
+        <p><strong>后端服务器地址：</strong> http://192.168.1.6:8000</p>
+    </div>
+    
+    <button onclick="testConnection()">测试连接</button>
+    <button onclick="testRegister()">测试注册 API</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        document.getElementById('currentUrl').textContent = window.location.href;
+        
+        function addResult(message, type) {
+            const div = document.createElement('div');
+            div.className = 'test-result ' + type;
+            div.textContent = message;
+            document.getElementById('results').appendChild(div);
+        }
+        
+        async function testConnection() {
+            addResult('正在测试连接到 http://192.168.1.6:8000...', 'info');
+            
+            try {
+                const response = await fetch('http://192.168.1.6:8000/');
+                const data = await response.json();
+                addResult('✓ 连接成功！服务器响应: ' + JSON.stringify(data), 'success');
+            } catch (error) {
+                addResult('✗ 连接失败: ' + error.message, 'error');
+                addResult('请检查：', 'info');
+                addResult('1. iOS 设备是否连接到与 Mac 相同的 WiFi', 'info');
+                addResult('2. Mac 的 IP 地址是否为 192.168.1.6', 'info');
+                addResult('3. 后端服务器是否正在运行', 'info');
+                addResult('4. 防火墙是否阻止了 8000 端口', 'info');
+            }
+        }
+        
+        async function testRegister() {
+            addResult('正在测试注册 API...', 'info');
+            
+            try {
+                const response = await fetch('http://192.168.1.6:8000/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'test_' + Date.now(),
+                        email: 'test' + Date.now() + '@test.com',
+                        password: 'test123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    addResult('✓ 注册 API 正常工作！', 'success');
+                } else {
+                    addResult('✗ 注册 API 返回错误: ' + JSON.stringify(data), 'error');
+                }
+            } catch (error) {
+                addResult('✗ 注册 API 调用失败: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
